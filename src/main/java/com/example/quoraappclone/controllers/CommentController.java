@@ -1,0 +1,48 @@
+package com.example.quoraappclone.controllers;
+
+import com.example.quoraappclone.dtos.commentDTO;
+import com.example.quoraappclone.models.Comment;
+import com.example.quoraappclone.services.commentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/comments")
+public class CommentController {
+    @Autowired
+    private commentService commentService;
+
+    @GetMapping("/answer/answerId")
+    public List<Comment> getCommentsByAnswerId(@RequestParam Long answerId,
+                                                               @RequestParam int page,
+                                                               @RequestParam int size) {
+        return commentService.getCommentsByAnswerId(answerId, page, size);
+    }
+    @GetMapping("/comment/commentId")
+    public List<Comment> getRepliesByCommentId(@RequestParam Long commentId,
+                                               @RequestParam int page,
+                                               @RequestParam int size) {
+        return commentService.getRepliesByCommentId(commentId, page, size);
+    }
+
+    @GetMapping("/{id} ")
+    public ResponseEntity<Comment> getCommentById(@RequestParam Long id) {
+        return commentService.getCommentById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public Comment createComment(@RequestBody commentDTO commentdto) {
+        return commentService.createComment(commentdto);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteComment(@PathVariable Long id) {
+        commentService.deleteComment(id);
+        return ResponseEntity.noContent().build();
+
+    }
+}
